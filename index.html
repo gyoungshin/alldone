@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>다했어요 프레젠테이션</title>
+
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      box-sizing: border-box;
+      padding: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans KR', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      overflow: hidden; /* 임베드에서 바깥 스크롤 방지 */
+    }
+
+    .presentation-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .slide {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 48px 32px;
+      width: 100%;
+      max-width: 900px;
+
+      /* 중요: iframe/프레젠테이션 안에서 높이 안전하게 */
+      height: calc(100vh - 48px);
+      max-height: 720px;
+
+      display: flex;
+      flex-direction: column;
+
+      /* 내부만 스크롤 */
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .header-section {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .main-title {
+      font-size: 56px;
+      font-weight: 900;
+      color: #667eea;
+      margin: 0 0 12px 0;
+      letter-spacing: -1px;
+    }
+
+    .subtitle {
+      font-size: 20px;
+      color: #666;
+      margin: 0;
+    }
+
+    .input-section {
+      margin-bottom: 28px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .title-input {
+      font-size: 18px;
+      padding: 14px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      flex: 1;
+      min-width: 260px;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .title-input:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.12);
+    }
+
+    .grid-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 0;
+    }
+
+    .circle-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 18px;
+      width: 100%;
+      max-width: 620px;
+    }
+
+    .circle-btn {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 4px solid #ddd;
+      background: white;
+      font-size: 26px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #333;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      user-select: none;
+    }
+
+    .circle-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .circle-btn:active {
+      transform: scale(0.96);
+    }
+
+    .circle-btn.done {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .circle-btn.pop { animation: pop 0.4s ease-out; }
+
+    @keyframes confetti-fall {
+      0% { opacity: 1; transform: translateY(0) translateX(0) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(-90px) translateX(var(--tx)) rotate(360deg); }
+    }
+    .confetti {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: confetti-fall 0.8s ease-out forwards;
+      z-index: 9999;
+    }
+
+    .stats {
+      text-align: center;
+      font-size: 16px;
+      color: #666;
+      margin-top: 14px;
+    }
+    .stats .count {
+      font-weight: 900;
+      color: #667eea;
+      font-size: 20px;
+    }
+
+    .footer-section {
+      margin-top: 18px;
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 12px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+    .btn-primary:hover { background: #5568d3; transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #333;
+    }
+    .btn-secondary:hover { background: #e0e0e0; transform: translateY(-1px); }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 420px;
+      width: calc(100% - 40px);
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal h2 { font-size: 24px; margin: 0 0 10px 0; color: #333; }
+    .modal p { font-size: 15px; color: #666; margin: 0 0 22px 0; }
+
+    .modal-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .modal-buttons button {
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .modal-buttons .confirm { background: #ef4444; color: white; }
+    .modal-buttons .confirm:hover { background: #dc2626; }
+
+    .modal-buttons .cancel { background: #e5e7eb; color: #333; }
+    .modal-buttons .cancel:hover { background: #d1d5db; }
+
+    @media (max-width: 768px) {
+      .slide { padding: 34px 18px; }
+      .main-title { font-size: 44px; }
+      .circle-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    }
+
+    @media (max-width: 480px) {
+      .main-title { font-size: 34px; }
+      .circle-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .circle-btn { font-size: 22px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="presentation-container">
+    <div class="slide">
+      <div class="header-section">
+        <h1 id="mainTitle" class="main-title">다했어요</h1>
+        <p class="subtitle">20개 활동 완료 체크판</p>
+      </div>
+
+      <div class="input-section">
+        <input id="activityTitle" class="title-input" placeholder="예: 수학 문제 3쪽까지" />
+      </div>
+
+      <div class="grid-container">
+        <div id="circleGrid" class="circle-grid"></div>
+      </div>
+
+      <div class="stats">
+        완료: <span class="count" id="doneCount">0</span> / 20
+      </div>
+
+      <div class="footer-section">
+        <button class="btn btn-primary" id="resetBtn" type="button">🔄 전체 초기화</button>
+        <button class="btn btn-secondary" id="printBtn" type="button">🖨️ 인쇄</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalOverlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle">🔄 전체 초기화</h2>
+      <p>모든 체크와 제목을 초기화할까요?</p>
+      <div class="modal-buttons">
+        <button class="confirm" id="confirmBtn" type="button">초기화</button>
+        <button class="cancel" id="cancelBtn" type="button">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "presentation_checklist_v1";
+    const circleGrid = document.getElementById("circleGrid");
+    const activityTitle = document.getElementById("activityTitle");
+    const doneCount = document.getElementById("doneCount");
+    const resetBtn = document.getElementById("resetBtn");
+    const printBtn = document.getElementById("printBtn");
+    const mainTitle = document.getElementById("mainTitle");
+    const modalOverlay = document.getElementById("modalOverlay");
+    const confirmBtn = document.getElementById("confirmBtn");
+    const cancelBtn = document.getElementById("cancelBtn");
+
+    const defaultConfig = {
+      main_title: "다했어요",
+      placeholder_text: "예: 수학 문제 3쪽까지"
+    };
+
+    let config = { ...defaultConfig };
+    let state = loadState();
+
+    function safeGetItem(key) {
+      try { return localStorage.getItem(key); } catch { return null; }
+    }
+    function safeSetItem(key, value) {
+      try { localStorage.setItem(key, value); } catch { /* 임베드에서 막힐 수 있음 */ }
+    }
+
+    function loadState() {
+      try {
+        const saved = safeGetItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          const doneArr = Array.isArray(parsed.done) ? parsed.done.slice(0, 20) : Array(20).fill(false);
+          while (doneArr.length < 20) doneArr.push(false);
+          return { title: parsed.title || "", done: doneArr };
+        }
+      } catch {
+        // ignore
+      }
+      return { title: "", done: Array(20).fill(false) };
+    }
+
+    function saveState() {
+      safeSetItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function createConfetti(element) {
+      const colors = ["#667eea", "#764ba2", "#f093fb", "#4facfe", "#00f2fe"];
+      const rect = element.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      for (let i = 0; i < 8; i++) {
+        const confetti = document.createElement("div");
+        confetti.className = "confetti";
+        confetti.style.left = centerX + "px";
+        confetti.style.top = centerY + "px";
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.setProperty("--tx", (Math.random() - 0.5) * 150 + "px");
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 800);
+      }
+    }
+
+    function updateCount() {
+      doneCount.textContent = String(state.done.filter(Boolean).length);
+    }
+
+    function toggleCircle(index, btn) {
+      state.done[index] = !state.done[index];
+
+      if (state.done[index]) {
+        btn.classList.add("done", "pop");
+        createConfetti(btn);
+        setTimeout(() => btn.classList.remove("pop"), 400);
+      } else {
+        btn.classList.remove("done");
+      }
+
+      btn.setAttribute("aria-label", `${index + 1}번 ${state.done[index] ? "완료" : "미완료"}`);
+      saveState();
+      updateCount();
+    }
+
+    function renderGrid() {
+      circleGrid.innerHTML = "";
+      for (let i = 0; i < 20; i++) {
+        const btn = document.createElement("button");
+        btn.className = "circle-btn" + (state.done[i] ? " done" : "");
+        btn.textContent = i + 1;
+        btn.type = "button";
+        btn.setAttribute("aria-label", `${i + 1}번 ${state.done[i] ? "완료" : "미완료"}`);
+
+        btn.addEventListener("click", () => toggleCircle(i, btn));
+        circleGrid.appendChild(btn);
+      }
+    }
+
+    function showResetModal() {
+      modalOverlay.classList.add("active");
+      modalOverlay.setAttribute("aria-hidden", "false");
+    }
+    function hideResetModal() {
+      modalOverlay.classList.remove("active");
+      modalOverlay.setAttribute("aria-hidden", "true");
+    }
+
+    function resetAll() {
+      state = { title: "", done: Array(20).fill(false) };
+      activityTitle.value = "";
+      saveState();
+      renderGrid();
+      updateCount();
+      hideResetModal();
+    }
+
+    // 초기 적용
+    activityTitle.value = state.title;
+    activityTitle.placeholder = config.placeholder_text;
+    mainTitle.textContent = config.main_title;
+
+    activityTitle.addEventListener("input", () => {
+      state.title = activityTitle.value;
+      saveState();
+    });
+
+    resetBtn.addEventListener("click", showResetModal);
+    confirmBtn.addEventListener("click", resetAll);
+    cancelBtn.addEventListener("click", hideResetModal);
+    modalOverlay.addEventListener("click", (e) => { if (e.target === modalOverlay) hideResetModal(); });
+
+    printBtn.addEventListener("click", () => window.print());
+
+    renderGrid();
+    updateCount();
+  </script>
+</body>
+</html>
